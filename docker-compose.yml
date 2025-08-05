@@ -1,0 +1,29 @@
+services:
+  deepstream:
+    image: nvcr.io/nvidia/deepstream:7.1-triton-multiarch
+    container_name: deepstream71
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - DISPLAY=${DISPLAY}                    # Chia sẻ display X11
+      - QT_X11_NO_MITSHM=1
+      - GST_DEBUG=nvdsinfer:5,rtspclientsrc:4,nvstreammux:4,nvosd:4
+      - GST_DEBUG_DUMP_DOT_DIR=/tmp/gstdot
+    volumes:
+      - ./configs:/app/configs
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - /tmp/.X11-unix:/tmp/.X11-unix          # mount socket X11
+    devices:
+      - /dev/video0:/dev/video0
+    network_mode: "host"
+    ipc: "host"
+    stdin_open: true
+    tty: true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
